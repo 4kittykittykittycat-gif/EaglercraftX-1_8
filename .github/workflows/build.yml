@@ -21,14 +21,10 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Build offline download (JS)
+      - name: Build WASM-GC client bundle (the only 1.8.8 build: no JavaScript build)
         run: |
           chmod +x gradlew
           U=$(tr -dc 0-9 < eaglercraftonline/VERSION); sed -i "s/eaglercraftOnlineUpdate = \"U[0-9]*\"/eaglercraftOnlineUpdate = \"U$U\"/" src/main/java/net/lax1dude/eaglercraft/v1_8/EaglercraftVersion.java
-          ./gradlew target_teavm_javascript:makeMainOfflineDownload
-
-      - name: Build WASM-GC client bundle
-        run: |
           cd target_teavm_wasm_gc
           mkdir -p javascript_dist
           sh CompileBootstrapJS.sh
@@ -38,10 +34,7 @@ jobs:
       - name: Publish HTML to the builds branch (replaced each time, no history growth)
         run: |
           rm -rf /tmp/out && mkdir -p /tmp/out
-          ls -la target_teavm_javascript/javascript target_teavm_wasm_gc/javascript_dist
-          for f in target_teavm_javascript/javascript/*.html; do
-            case "$f" in */index.html) ;; *) cp "$f" /tmp/out/JS_$(basename "$f") ;; esac
-          done
+          ls -la target_teavm_wasm_gc/javascript_dist
           for f in target_teavm_wasm_gc/javascript_dist/*.html; do
             case "$f" in */index.html) ;; *) cp "$f" /tmp/out/WASM_$(basename "$f") ;; esac
           done
@@ -50,8 +43,8 @@ jobs:
           U=$(tr -dc 0-9 < eaglercraftonline/VERSION)
           W=$(ls /tmp/out/WASM_*.html | head -1)
           cp "$W" "/tmp/out/Eaglercraft-Online-1.8.8-U$U.html"
-          J=$(ls /tmp/out/JS_*.html | head -1)
-          cp "$J" "/tmp/out/Eaglercraft-Online-1.8.8-U$U-JS.html"
+          rm -f /tmp/out/WASM_*.html
+          echo "Eaglercraft-Online-1.8.8-U$U.html" > /tmp/out/latest.txt
           ls -la /tmp/out
           cd /tmp/out
           git init -q -b builds
