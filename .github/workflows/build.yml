@@ -21,7 +21,7 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Build WASM-GC client bundle (the only 1.8.8 build: no JavaScript build)
+      - name: Build WASM-GC client bundle (the only 1.8.8 build, no JavaScript build)
         run: |
           chmod +x gradlew
           U=$(tr -dc 0-9 < eaglercraftonline/VERSION); sed -i "s/eaglercraftOnlineUpdate = \"U[0-9]*\"/eaglercraftOnlineUpdate = \"U$U\"/" src/main/java/net/lax1dude/eaglercraft/v1_8/EaglercraftVersion.java
