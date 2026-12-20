@@ -113,6 +113,16 @@ public class NetHandlerLoginServer implements INetHandlerLoginServer, ITickable 
 
 	public void tryAcceptPlayer() {
 		String s = this.server.getConfigurationManager().allowUserToConnect(this.loginGameProfile);
+		// Eaglercraft Online Realms: nobody joining from outside can use the host's name (that would replace the
+		// host's player), and banned names stay out
+		boolean outside = !net.lax1dude.eaglercraft.v1_8.sp.SingleplayerServerController.PLAYER_CHANNEL.equals(this.networkManager.playerChannel);
+		if (s == null && outside && this.server.getServerOwner() != null && this.loginGameProfile != null
+				&& this.server.getServerOwner().equalsIgnoreCase(this.loginGameProfile.getName())) {
+			s = "That name belongs to the host of this world.";
+		}
+		if (s == null && outside && this.loginGameProfile != null) {
+			s = eaglercraftonline.RealmGuard.banMessage(this.server, this.loginGameProfile.getName());
+		}
 		if (s != null) {
 			this.closeConnection(s);
 		} else {

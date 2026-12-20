@@ -96,8 +96,7 @@ public class GuiIngameMenu extends GuiScreen {
 				PauseMenuCustomizeState.icon_options_R_aspect));
 		this.buttonList
 				.add(lanButton = new GuiButtonWithStupidIcons(7, this.width / 2 + 2, this.height / 4 + 96 + b0, 98, 20,
-						I18n.format(LANServerController.isLANOpen() ? "menu.closeLan" : "menu.openToLan",
-								new Object[0]),
+						"Realms", // Eaglercraft Online Realms (was Open to LAN)
 						PauseMenuCustomizeState.icon_discord_L, PauseMenuCustomizeState.icon_discord_L_aspect,
 						PauseMenuCustomizeState.icon_discord_R, PauseMenuCustomizeState.icon_discord_R_aspect));
 		this.buttonList.add(new GuiButtonWithStupidIcons(5, this.width / 2 - 100, this.height / 4 + 48 + b0, 98, 20,
@@ -136,6 +135,7 @@ public class GuiIngameMenu extends GuiScreen {
 			this.mc.displayGuiScreen(new GuiOptions(this, this.mc.gameSettings));
 			break;
 		case 1:
+			eaglercraftonline.RealmHost.stop(); // leaving the world closes its realm
 			boolean flag = this.mc.isIntegratedServerRunning() || this.mc.isDemo();
 			parGuiButton.enabled = false;
 			this.mc.theWorld.sendQuittingDisconnectingPacket();
@@ -160,7 +160,9 @@ public class GuiIngameMenu extends GuiScreen {
 			this.mc.displayGuiScreen(new GuiStats(this, this.mc.thePlayer.getStatFileWriter()));
 			break;
 		case 7:
-			if (!LANServerController.supported()) {
+			if (SingleplayerServerController.isWorldRunning()) {
+				this.mc.displayGuiScreen(new eaglercraftonline.RealmHostScreen(this));
+			} else if (!LANServerController.supported()) {
 				mc.displayGuiScreen(new GuiScreenLANNotSupported(this));
 			} else if (LANServerController.isLANOpen()) {
 				if (LANServerController.hasPeers()) {

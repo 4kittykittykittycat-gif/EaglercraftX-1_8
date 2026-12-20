@@ -30,7 +30,11 @@ public class EaglercraftVersion {
 	
 	// Updating configuration
 	
-	public static final boolean enableUpdateService = true;
+	// Eaglercraft Online: updates come from the site, never from the official update certificates
+	public static final boolean enableUpdateService = false;
+
+	// Eaglercraft Online version: U1, then U2... (CI writes it from eaglercraftonline/VERSION)
+	public static final String eaglercraftOnlineUpdate = "U1";
 
 	public static final String updateBundlePackageName = "net.lax1dude.eaglercraft.v1_8.client";
 	public static final int updateBundlePackageVersionInt = 53;
@@ -52,8 +56,8 @@ public class EaglercraftVersion {
 	// Miscellaneous variables:
 
 	public static final String mainMenuStringA = "Minecraft 1.8.8";
-	public static final String mainMenuStringB = projectOriginName + " " + projectOriginRevision + "-"
-			+ projectOriginVersion + " ultimate [" + EagRuntime.getPlatformType().getName() + "]";
+	public static final String mainMenuStringB = "Eaglercraft Online " + eaglercraftOnlineUpdate + " by maz_35 ["
+			+ EagRuntime.getPlatformType().getName() + "]";
 	public static final String mainMenuStringC = "";
 	public static final String mainMenuStringD = "Resources Copyright Mojang AB";
 

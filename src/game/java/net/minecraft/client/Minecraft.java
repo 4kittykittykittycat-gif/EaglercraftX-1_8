@@ -518,6 +518,10 @@ public class Minecraft implements IThreadListener {
 
 		ServerList.initServerList(this);
 		EaglerProfile.read();
+		try {
+			eaglercraftonline.EaglercraftOnlineAccounts.applyName(); // signed-in account from the launcher or an earlier visit
+		} catch (Throwable t) {
+		}
 		ServerCookieDataStore.load();
 
 		GuiScreen mainMenu = new GuiMainMenu();
@@ -893,6 +897,9 @@ public class Minecraft implements IThreadListener {
 		this.touchOverlayRenderer.render(displayWidth, displayHeight, scaledResolution);
 		GlStateManager.popMatrix();
 
+		// Eaglercraft Online Realms: players' packets every frame (lower ping), and the public list's picture
+		eaglercraftonline.RealmHost.frame();
+
 		this.updateDisplay();
 		this.checkGLError("Post render");
 
@@ -1174,11 +1181,12 @@ public class Minecraft implements IThreadListener {
 
 		RateLimitTracker.tick();
 
-		boolean isHostingLAN = LANServerController.isHostingLAN();
+		// Eaglercraft Online Realms: a world open as a realm never pauses (players are in it)
+		boolean isHostingLAN = LANServerController.isHostingLAN() || eaglercraftonline.RealmHost.isHosting();
 		this.isGamePaused = !isHostingLAN && this.isSingleplayer() && this.theWorld != null && this.thePlayer != null
 				&& this.currentScreen != null && this.currentScreen.doesGuiPauseGame();
 
-		if (isLANOpen && !isHostingLAN) {
+		if (isLANOpen && !isHostingLAN && !eaglercraftonline.RealmHost.isHosting()) {
 			ingameGUI.getChatGUI().printChatMessage(new ChatComponentTranslation("lanServer.relayDisconnected"));
 		}
 		isLANOpen = isHostingLAN;
@@ -1196,6 +1204,11 @@ public class Minecraft implements IThreadListener {
 		PlatformWebRTC.runScheduledTasks();
 		WebViewOverlayController.runTick();
 		SingleplayerServerController.runTick();
+		eaglercraftonline.RealmHost.tick();
+		try {
+			eaglercraftonline.EaglercraftOnlineAccounts.tick(); // account and skin from the launcher or the account screens
+		} catch (Throwable t) {
+		}
 		RelayUpdateChecker.runTick();
 
 		UpdateResultObj update = UpdateService.getUpdateResult();

@@ -70,10 +70,24 @@ public class GuiScreenEditProfile extends GuiScreen {
 		usernameField.setText(EaglerProfile.getName());
 		usernameField.setMaxStringLength(16);
 		selectedSlot = EaglerProfile.presetSkinId == -1 ? EaglerProfile.customSkinId : (EaglerProfile.presetSkinId + EaglerProfile.customSkins.size());
-		buttonList.add(new GuiButton(0, width / 2 - 100, height / 6 + 168, I18n.format("gui.done")));
-		buttonList.add(new GuiButton(1, width / 2 - 21, height / 6 + 110, 71, 20, I18n.format("editProfile.addSkin")));
-		buttonList.add(new GuiButton(2, width / 2 - 21 + 71, height / 6 + 110, 72, 20, I18n.format("editProfile.clearSkin")));
+		int doneY = Math.min(height / 6 + 168, height - 48);
+		buttonList.add(new GuiButton(0, width / 2 - 100, doneY, I18n.format("gui.done")));
+		// Eaglercraft Online: right under Done, same size (as in 1.14.4)
+		buttonList.add(new GuiButton(20, width / 2 - 100, doneY + 24, "Sign in with Microsoft"));
+		GuiButton eoAddSkin, eoClearSkin;
+		buttonList.add(eoAddSkin = new GuiButton(1, width / 2 - 21, height / 6 + 110, 71, 20, I18n.format("editProfile.addSkin")));
+		buttonList.add(eoClearSkin = new GuiButton(2, width / 2 - 21 + 71, height / 6 + 110, 72, 20, I18n.format("editProfile.clearSkin")));
 		updateOptions();
+		// Eaglercraft Online: an account with its own skin (Java, or the launcher's profile) keeps that skin and name
+		if (eaglercraftonline.EaglercraftOnlineAccounts.skinLocked()) {
+			eoAddSkin.enabled = false;
+			eoClearSkin.enabled = false;
+		}
+		if (eaglercraftonline.EaglercraftOnlineAccounts.nameLocked()) {
+			usernameField.setText(EaglerProfile.getName());
+			usernameField.setEnabled(false);
+			usernameField.setFocused(false);
+		}
 	}
 
 	private void updateOptions() {
@@ -100,6 +114,9 @@ public class GuiScreenEditProfile extends GuiScreen {
 		drawCenteredString(fontRendererObj, screenTitle, width / 2, 15, 16777215);
 		drawString(fontRendererObj, I18n.format("editProfile.username"), width / 2 - 20, height / 6 + 8, 10526880);
 		drawString(fontRendererObj, I18n.format("editProfile.playerSkin"), width / 2 - 20, height / 6 + 66, 10526880);
+		if (eaglercraftonline.EaglercraftOnlineAccounts.skinLocked()) {
+			drawString(fontRendererObj, "\u00a77Skin from your account", width / 2 - 20, height / 6 + 134, 0xFFFFFF);
+		}
 		
 		mousex = mx;
 		mousey = my;
@@ -313,9 +330,14 @@ public class GuiScreenEditProfile extends GuiScreen {
 
 	protected void actionPerformed(GuiButton par1GuiButton) {
 		if(!dropDownOpen) {
-			if(par1GuiButton.id == 0) {
+			if(par1GuiButton.id == 20) {
 				safeProfile();
 				EaglerProfile.save();
+				this.mc.displayGuiScreen(new eaglercraftonline.AccountsScreen(this));
+			}else if(par1GuiButton.id == 0) {
+				safeProfile();
+				EaglerProfile.save();
+				eaglercraftonline.EaglercraftOnlineAccounts.applyName();
 				if(!this.mc.gameSettings.hideDefaultUsernameWarning && EaglerProfile.isDefaultUsername(EaglerProfile.getName())) {
 					this.mc.displayGuiScreen(new GuiScreenDefaultUsernameNote(this, parent));
 				}else {
@@ -422,6 +444,10 @@ public class GuiScreenEditProfile extends GuiScreen {
 	}
 	
 	protected void mouseClicked(int mx, int my, int button) {
+		if (button == 0 && eaglercraftonline.EaglercraftOnlineAccounts.skinLocked() && mx >= width / 2 - 21 && mx <= width / 2 + 120 && my >= height / 6 + 70 && my <= height / 6 + 106) {
+			super.mouseClicked(mx, my, button);
+			return; // the skin list is locked to the account's skin
+		}
 		usernameField.mouseClicked(mx, my, button);
 		if (button == 0) {
 			if(!EagRuntime.getConfiguration().isDemo()) {

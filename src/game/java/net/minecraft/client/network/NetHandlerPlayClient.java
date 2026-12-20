@@ -869,6 +869,7 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 	 * Prints a chatmessage in the chat GUI
 	 */
 	public void handleChat(S02PacketChat packetIn) {
+		if (packetIn.getType() != 2 && eaglercraftonline.RealmHost.onChat(packetIn.getChatComponent())) return; // Realms host tools data, not shown
 		if (packetIn.getType() == 2) {
 			this.gameController.ingameGUI.setRecordPlaying(packetIn.getChatComponent(), false);
 		} else {

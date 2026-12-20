@@ -55,6 +55,10 @@ public class EaglerIntegratedServerWorker {
 	public static final Logger logger = LogManager.getLogger("EaglerIntegratedServer");
 
 	private static EaglerMinecraftServer currentProcess = null;
+	// Eaglercraft Online Realms: the view distance is capped while a realm is open (the browser's server keeps up
+	// with chunk loading for every player), and put back when it closes.
+	private static final int REALM_VIEW_DISTANCE = 6;
+	private static int realmSavedViewDistance = -1;
 	private static WorldSettings newWorldSettings = null;
 
 	public static final EaglerSaveFormat saveFormat = new EaglerSaveFormat(EaglerSaveFormat.worldsFolder);
@@ -370,6 +374,21 @@ public class EaglerIntegratedServerWorker {
 			case IPCPacket17ConfigureLAN.ID: {
 
 				IPCPacket17ConfigureLAN pkt = (IPCPacket17ConfigureLAN)ipc;
+				if(currentProcess != null && (pkt.iceServers.contains(eaglercraftonline.RealmHost.MARK_OPEN) || pkt.iceServers.contains(eaglercraftonline.RealmHost.MARK_CLOSE))) {
+					boolean realmOpen = pkt.iceServers.contains(eaglercraftonline.RealmHost.MARK_OPEN);
+					eaglercraftonline.RealmGuard.setOpen(realmOpen, pkt.iceServers.contains(eaglercraftonline.RealmHost.MARK_SECURE));
+					currentProcess.getConfigurationManager().configureLAN(pkt.gamemode, false); // guests never get commands
+					net.minecraft.server.management.ServerConfigurationManager pl = currentProcess.getConfigurationManager();
+					if(realmOpen) {
+						if(realmSavedViewDistance <= 0) realmSavedViewDistance = pl.getViewDistance();
+						int capped = Math.max(3, Math.min(realmSavedViewDistance, REALM_VIEW_DISTANCE));
+						if(capped != pl.getViewDistance()) pl.setViewDistance(capped);
+					}else {
+						if(realmSavedViewDistance > 0) pl.setViewDistance(realmSavedViewDistance);
+						realmSavedViewDistance = -1;
+					}
+					break;
+				}
 				if(!pkt.iceServers.isEmpty() && ServerPlatformSingleplayer.getClientConfigAdapter().isAllowVoiceClient()) {
 					currentProcess.enableVoice(pkt.iceServers.toArray(new String[pkt.iceServers.size()]));
 				}

@@ -188,6 +188,7 @@ public class NetHandlerPlayServer implements INetHandlerPlayServer, ITickable {
 	 * Like the old updateEntity(), except more generic.
 	 */
 	public void update() {
+		eaglercraftonline.RealmGuard.tick(this); // Realms secure mode
 		this.field_147366_g = false;
 		++this.networkTickCount;
 		if ((long) this.networkTickCount - this.lastSentPingPacket > 40L) {
@@ -235,6 +236,7 @@ public class NetHandlerPlayServer implements INetHandlerPlayServer, ITickable {
 	 * flying/sprinting
 	 */
 	public void processInput(C0CPacketInput c0cpacketinput) {
+		if (eaglercraftonline.RealmGuard.blocked(this.playerEntity)) return; // Realms secure mode: log in first
 		this.playerEntity.setEntityActionState(c0cpacketinput.getStrafeSpeed(), c0cpacketinput.getForwardSpeed(),
 				c0cpacketinput.isJumping(), c0cpacketinput.isSneaking());
 	}
@@ -251,6 +253,7 @@ public class NetHandlerPlayServer implements INetHandlerPlayServer, ITickable {
 	 * orientation
 	 */
 	public void processPlayer(C03PacketPlayer c03packetplayer) {
+		if (eaglercraftonline.RealmGuard.holdStill(this)) return; // Realms secure mode: stay put until logged in
 		if (this.func_183006_b(c03packetplayer)) {
 			this.kickPlayerFromServer("Invalid move packet received");
 		} else {
@@ -486,6 +489,7 @@ public class NetHandlerPlayServer implements INetHandlerPlayServer, ITickable {
 	 * clicked on;)
 	 */
 	public void processPlayerDigging(C07PacketPlayerDigging c07packetplayerdigging) {
+		if (eaglercraftonline.RealmGuard.blocked(this.playerEntity)) return; // Realms secure mode: log in first
 		WorldServer worldserver = this.serverController.worldServerForDimension(this.playerEntity.dimension);
 		BlockPos blockpos = c07packetplayerdigging.getPosition();
 		this.playerEntity.markPlayerActive();
@@ -552,6 +556,7 @@ public class NetHandlerPlayServer implements INetHandlerPlayServer, ITickable {
 	 * furnace, etc.)
 	 */
 	public void processPlayerBlockPlacement(C08PacketPlayerBlockPlacement c08packetplayerblockplacement) {
+		if (eaglercraftonline.RealmGuard.blocked(this.playerEntity)) return; // Realms secure mode: log in first
 		WorldServer worldserver = this.serverController.worldServerForDimension(this.playerEntity.dimension);
 		ItemStack itemstack = this.playerEntity.inventory.getCurrentItem();
 		boolean flag = false;
@@ -673,6 +678,7 @@ public class NetHandlerPlayServer implements INetHandlerPlayServer, ITickable {
 	 * describing the reason for termination
 	 */
 	public void onDisconnect(IChatComponent ichatcomponent) {
+		eaglercraftonline.RealmGuard.left(this.playerEntity); // Realms secure mode
 		if (!hasDisconnected) {
 			hasDisconnected = true;
 			logger.info(this.playerEntity.getName() + " lost connection: " + ichatcomponent);
@@ -735,6 +741,7 @@ public class NetHandlerPlayServer implements INetHandlerPlayServer, ITickable {
 	 * commands (executes)
 	 */
 	public void processChatMessage(C01PacketChatMessage c01packetchatmessage) {
+		if (eaglercraftonline.RealmGuard.onChat(this, c01packetchatmessage.getMessage())) return; // Realms secure mode: /register, /login (never logged)
 		if (this.playerEntity.getChatVisibility() == EntityPlayer.EnumChatVisibility.HIDDEN) {
 			ChatComponentTranslation chatcomponenttranslation = new ChatComponentTranslation("chat.cannotSend",
 					new Object[0]);
@@ -791,6 +798,7 @@ public class NetHandlerPlayServer implements INetHandlerPlayServer, ITickable {
 	 * height of the horse the player is riding
 	 */
 	public void processEntityAction(C0BPacketEntityAction c0bpacketentityaction) {
+		if (eaglercraftonline.RealmGuard.blocked(this.playerEntity)) return; // Realms secure mode: log in first
 		this.playerEntity.markPlayerActive();
 		switch (c0bpacketentityaction.getAction()) {
 		case START_SNEAKING:
@@ -831,6 +839,7 @@ public class NetHandlerPlayServer implements INetHandlerPlayServer, ITickable {
 	 * item
 	 */
 	public void processUseEntity(C02PacketUseEntity c02packetuseentity) {
+		if (eaglercraftonline.RealmGuard.blocked(this.playerEntity)) return; // Realms secure mode: log in first
 		WorldServer worldserver = this.serverController.worldServerForDimension(this.playerEntity.dimension);
 		Entity entity = c02packetuseentity.getEntityFromWorld(worldserver);
 		this.playerEntity.markPlayerActive();
@@ -918,6 +927,7 @@ public class NetHandlerPlayServer implements INetHandlerPlayServer, ITickable {
 	 * container/inventory
 	 */
 	public void processClickWindow(C0EPacketClickWindow c0epacketclickwindow) {
+		if (eaglercraftonline.RealmGuard.blocked(this.playerEntity)) return; // Realms secure mode: log in first
 		this.playerEntity.markPlayerActive();
 		if (this.playerEntity.openContainer.windowId == c0epacketclickwindow.getWindowId()
 				&& this.playerEntity.openContainer.getCanCraft(this.playerEntity)) {
@@ -964,6 +974,7 @@ public class NetHandlerPlayServer implements INetHandlerPlayServer, ITickable {
 	 * should/shouldn't be in use?)
 	 */
 	public void processEnchantItem(C11PacketEnchantItem c11packetenchantitem) {
+		if (eaglercraftonline.RealmGuard.blocked(this.playerEntity)) return; // Realms secure mode: log in first
 		this.playerEntity.markPlayerActive();
 		if (this.playerEntity.openContainer.windowId == c11packetenchantitem.getWindowId()
 				&& this.playerEntity.openContainer.getCanCraft(this.playerEntity) && !this.playerEntity.isSpectator()) {
@@ -977,6 +988,7 @@ public class NetHandlerPlayServer implements INetHandlerPlayServer, ITickable {
 	 * Update the server with an ItemStack in a slot.
 	 */
 	public void processCreativeInventoryAction(C10PacketCreativeInventoryAction c10packetcreativeinventoryaction) {
+		if (eaglercraftonline.RealmGuard.blocked(this.playerEntity)) return; // Realms secure mode: log in first
 		if (this.playerEntity.theItemInWorldManager.isCreative()) {
 			boolean flag = c10packetcreativeinventoryaction.getSlotId() < 0;
 			ItemStack itemstack = c10packetcreativeinventoryaction.getStack();

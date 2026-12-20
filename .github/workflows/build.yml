@@ -24,6 +24,7 @@ jobs:
       - name: Build offline download (JS)
         run: |
           chmod +x gradlew
+          U=$(tr -dc 0-9 < eaglercraftonline/VERSION); sed -i "s/eaglercraftOnlineUpdate = \"U[0-9]*\"/eaglercraftOnlineUpdate = \"U$U\"/" src/main/java/net/lax1dude/eaglercraft/v1_8/EaglercraftVersion.java
           ./gradlew target_teavm_javascript:makeMainOfflineDownload
 
       - name: Build WASM-GC client bundle

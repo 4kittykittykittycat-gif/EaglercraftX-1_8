@@ -318,19 +318,8 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback {
 				.add(new GuiButton(1, this.width / 2 - 100, parInt1, I18n.format("menu.singleplayer", new Object[0])));
 		this.buttonList.add(new GuiButton(2, this.width / 2 - 100, parInt1 + parInt2 * 1,
 				I18n.format("menu.multiplayer", new Object[0])));
-		if (EaglercraftVersion.mainMenuEnableGithubButton) {
-			this.buttonList.add(
-					new GuiButton(14, this.width / 2 - 100, parInt1 + parInt2 * 2, I18n.format("menu.forkOnGitlab")));
-		} else {
-			if (EagRuntime.getConfiguration().isEnableDownloadOfflineButton()
-					&& (EagRuntime.getConfiguration().getDownloadOfflineButtonLink() != null
-							|| (!EagRuntime.isOfflineDownloadURL() && UpdateService.supported()
-									&& UpdateService.getClientSignatureData() != null))) {
-				this.buttonList.add(downloadOfflineButton = new GuiButton(15, this.width / 2 - 100,
-						parInt1 + parInt2 * 2, I18n.format("update.downloadOffline")));
-				downloadOfflineButton.enabled = !UpdateService.shouldDisableDownloadButton();
-			}
-		}
+		// Eaglercraft Online Realms: public realms of every version, and Join with Code (as in 1.14.4)
+		this.buttonList.add(new GuiButton(20, this.width / 2 - 100, parInt1 + parInt2 * 2, "Realms"));
 	}
 
 	/**+
@@ -368,6 +357,10 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback {
 
 		if (parGuiButton.id == 4) {
 			this.mc.displayGuiScreen(new GuiScreenEditProfile(this));
+		}
+
+		if (parGuiButton.id == 20) {
+			this.mc.displayGuiScreen(new eaglercraftonline.RealmsScreen(this));
 		}
 
 		if (parGuiButton.id == 14) {
@@ -653,6 +646,10 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback {
 		GlStateManager.scale(f1, f1, f1);
 		this.drawCenteredString(this.fontRendererObj, this.splashText, 0, -8, -256);
 		GlStateManager.popMatrix();
+
+		// Eaglercraft Online: account line under the buttons, as in 1.14.4
+		String acct = "Current Account: " + net.lax1dude.eaglercraft.v1_8.profile.EaglerProfile.getName();
+		this.drawCenteredString(this.fontRendererObj, acct, this.width / 2, this.height / 4 + 48 + 72 + 12 + 26, 0xB070C0);
 
 		String s = EaglercraftVersion.mainMenuStringA;
 		if (this.mc.isDemo()) {

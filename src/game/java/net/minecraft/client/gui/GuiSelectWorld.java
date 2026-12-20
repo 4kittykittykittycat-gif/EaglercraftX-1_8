@@ -256,7 +256,7 @@ public class GuiSelectWorld extends GuiScreen implements GuiYesNoCallback {
 		GlStateManager.pushMatrix();
 		GlStateManager.scale(0.75f, 0.75f, 0.75f);
 
-		String text = I18n.format("directConnect.lanWorld");
+		String text = "Join a Realm";
 		int w = mc.fontRendererObj.getStringWidth(text);
 		boolean hover = i > 1 && j > 1 && i < (w * 3 / 4) + 7 && j < 12;
 		if (hover) {
@@ -272,14 +272,10 @@ public class GuiSelectWorld extends GuiScreen implements GuiYesNoCallback {
 
 	@Override
 	public void mouseClicked(int xx, int yy, int btn) {
-		String text = I18n.format("directConnect.lanWorld");
+		String text = "Join a Realm";
 		int w = mc.fontRendererObj.getStringWidth(text);
 		if (xx > 2 && yy > 2 && xx < (w * 3 / 4) + 5 && yy < 12) {
-			if (LANServerController.supported()) {
-				mc.displayGuiScreen(GuiScreenLANInfo.showLANInfoScreen(new GuiScreenLANConnect(this)));
-			} else {
-				mc.displayGuiScreen(new GuiScreenLANNotSupported(this));
-			}
+			mc.displayGuiScreen(new eaglercraftonline.RealmsScreen(this)); // Eaglercraft Online Realms (was Join Shared World)
 			mc.getSoundHandler()
 					.playSound(PositionedSoundRecord.create(new ResourceLocation("gui.button.press"), 1.0F));
 		}

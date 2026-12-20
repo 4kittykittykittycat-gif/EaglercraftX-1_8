@@ -177,6 +177,7 @@ public abstract class ServerConfigurationManager {
 		}
 
 		playerIn.addSelfToInternalCraftingInventory();
+		eaglercraftonline.RealmGuard.joined(playerIn); // Realms secure mode
 		if (nbttagcompound != null && nbttagcompound.hasKey("Riding", 10)) {
 			Entity entity = EntityList.createEntityFromNBT(nbttagcompound.getCompoundTag("Riding"), worldserver);
 			if (entity != null) {
