@@ -325,4 +325,8 @@ public class PlatformApplication {
 	@JSBody(params = { "str" }, script = "window.minecraftServer = str;")
 	public static native void setMCServerWindowGlobal(String str);
 
+	// Eaglercraft Online: calls window[fn](arg) on the page (Realms, regions, accounts). Never throws.
+	@JSBody(params = { "fn", "arg" }, script = "try { var f = window[fn]; if (typeof f !== 'function') return null; var r = f(arg); return (r === undefined || r === null) ? null : String(r); } catch (e) { return null; }")
+	public static native String eaglercraftOnlineCall(String fn, String arg);
+
 }

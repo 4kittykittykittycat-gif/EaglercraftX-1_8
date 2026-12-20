@@ -28,7 +28,8 @@ public class AddressResolver {
 	
 	public static String resolveURI(String input) {
 		String lc = input.toLowerCase();
-		if(!lc.startsWith("ws://") && !lc.startsWith("wss://")) {
+		// Eaglercraft Online: java://host:port is a Java server (Realms, Java servers), joined through Wisp (wispcraft.js)
+		if(!lc.startsWith("ws://") && !lc.startsWith("wss://") && !lc.startsWith("java://")) {
 			if(EagRuntime.requireSSL()) {
 				input = "wss://" + input;
 			}else {
@@ -45,6 +46,8 @@ public class AddressResolver {
 			input = input.substring(5);
 		}else if(lc.startsWith("wss://")) {
 			input = input.substring(6);
+		}else if(lc.startsWith("java://")) {
+			input = input.substring(7);
 		}
 		int port = EagRuntime.requireSSL() ? 443: 80;
 		int i = input.indexOf('/');

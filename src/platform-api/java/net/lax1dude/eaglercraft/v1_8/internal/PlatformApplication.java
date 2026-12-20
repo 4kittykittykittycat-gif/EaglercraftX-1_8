@@ -56,4 +56,6 @@ public class PlatformApplication {
 
 	public static native void setMCServerWindowGlobal(String str);
 
+	public static native String eaglercraftOnlineCall(String fn, String arg);
+
 }
