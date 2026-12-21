@@ -1729,12 +1729,6 @@ public class Minecraft implements IThreadListener {
 						ingameGUI.getChatGUI().printChatMessage(
 								new ChatComponentText(pfx + " to continue to receive support and bugfixes."));
 						ingameGUI.getChatGUI().printChatMessage(new ChatComponentText(pfx));
-						ingameGUI.getChatGUI()
-								.printChatMessage((new ChatComponentText(pfx + " " + EnumChatFormatting.GREEN
-										+ EnumChatFormatting.UNDERLINE + "https://lax1dude.net/eaglerxserver"))
-												.setChatStyle((new ChatStyle())
-														.setChatClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL,
-																"https://lax1dude.net/eaglerxserver"))));
 						ingameGUI.getChatGUI().printChatMessage(
 								new ChatComponentText(pfx + " ---------------------------------------"));
 					}

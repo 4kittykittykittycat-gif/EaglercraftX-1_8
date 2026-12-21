@@ -344,7 +344,7 @@ public class GuiMultiplayer extends GuiScreen implements GuiYesNoCallback {
 		this.drawCenteredString(this.fontRendererObj, I18n.format("multiplayer.title", new Object[0]), this.width / 2,
 				20, 16777215);
 		super.drawScreen(i, j, f);
-		relaysButton.drawScreen(i, j);
+		eaglercraftonline.RegionsScreen.drawChip(this, i, j);
 		drawPluginDownloadLink(i, j);
 		if (this.hoveringText != null) {
 			this.drawHoveringText(Lists.newArrayList(Splitter.on("\n").split(this.hoveringText)), i, j);
@@ -353,21 +353,7 @@ public class GuiMultiplayer extends GuiScreen implements GuiYesNoCallback {
 	}
 
 	private void drawPluginDownloadLink(int xx, int yy) {
-		GlStateManager.pushMatrix();
-		GlStateManager.scale(0.75f, 0.75f, 0.75f);
-		GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
-
-		String text = "Download EaglerXServer";
-		int w = mc.fontRendererObj.getStringWidth(text);
-		boolean hover = xx > width - 5 - (w + 5) * 3 / 4 && yy > 1 && xx < width - 2 && yy < 12;
-		if (hover) {
-			Mouse.showCursor(EnumCursorType.HAND);
-		}
-
-		drawString(mc.fontRendererObj, EnumChatFormatting.UNDERLINE + text, (width - 1) * 4 / 3 - w - 5, 5,
-				hover ? 0xFFEEEE22 : 0xFFCCCCCC);
-
-		GlStateManager.popMatrix();
+		// removed: no outside links in Chromium Client
 	}
 
 	public void connectToSelected() {
@@ -424,16 +410,13 @@ public class GuiMultiplayer extends GuiScreen implements GuiYesNoCallback {
 	 * clickedButton
 	 */
 	protected void mouseClicked(int parInt1, int parInt2, int parInt3) {
-		relaysButton.mouseClicked(parInt1, parInt2, parInt3);
+		if (parInt3 == 0 && eaglercraftonline.RegionsScreen.overChip(parInt1, parInt2)) {
+			eaglercraftonline.RegionsScreen.click();
+			this.mc.displayGuiScreen(new eaglercraftonline.RegionsScreen(this));
+			return;
+		}
 		super.mouseClicked(parInt1, parInt2, parInt3);
 		this.serverListSelector.mouseClicked(parInt1, parInt2, parInt3);
-		String text = "Download EaglerXServer";
-		int w = mc.fontRendererObj.getStringWidth(text);
-		if (parInt1 > width - 5 - (w + 5) * 3 / 4 && parInt2 > 1 && parInt1 < width - 2 && parInt2 < 12) {
-			this.mc.getSoundHandler()
-					.playSound(PositionedSoundRecord.create(new ResourceLocation("gui.button.press"), 1.0F));
-			EagRuntime.openLink("https://lax1dude.net/eaglerxserver");
-		}
 	}
 
 	/**+
