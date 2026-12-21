@@ -450,6 +450,9 @@ public abstract class RendererLivingEntity<T extends EntityLivingBase> extends R
 			float f = entitylivingbase.isSneaking() ? 32.0F : 64.0F;
 			if (d3 < (double) (f * f)) {
 				String s = entitylivingbase.getDisplayNameProfanityFilter().getFormattedText();
+				if (entitylivingbase instanceof net.minecraft.entity.player.EntityPlayer) {
+					s = eaglercraftonline.ChromiumTag.prefix(entitylivingbase.getName()) + s;
+				}
 				float f1 = 0.02666667F;
 				GlStateManager.alphaFunc(GL_GREATER, 0.1F);
 				if (entitylivingbase.isSneaking()) {

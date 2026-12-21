@@ -48,4 +48,18 @@ public final class EaglercraftOnlineNet {
 	public static void setWisp(String url) {
 		call("__eaglercraftOnlineSetWisp", url);
 	}
+
+	/** Name and address of each Top Server (from Eaglercraft Online Panel, banned ones already removed). */
+	public static List<String[]> topServers() {
+		List<String[]> out = new ArrayList<>();
+		String r = call("__eaglercraftOnlineTopList", "");
+		if (r == null || r.isEmpty()) {
+			return out;
+		}
+		String[] parts = r.split("\n");
+		for (int i = 0; i + 1 < parts.length; i += 2) {
+			out.add(new String[] { parts[i], parts[i + 1] });
+		}
+		return out;
+	}
 }

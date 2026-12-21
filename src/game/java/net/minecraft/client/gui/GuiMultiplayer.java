@@ -145,6 +145,9 @@ public class GuiMultiplayer extends GuiScreen implements GuiYesNoCallback {
 	public void updateScreen() {
 		super.updateScreen();
 		this.savedServerList.updateServerPing();
+		if (this.serverListSelector.updateTopServers()) {
+			this.selectServer(this.serverListSelector.func_148193_k());
+		}
 		if (lanServerList.update()) {
 			this.selectServer(-1);
 		}
@@ -221,7 +224,8 @@ public class GuiMultiplayer extends GuiScreen implements GuiYesNoCallback {
 		if (this.deletingServer) {
 			this.deletingServer = false;
 			if (flag && guilistextended$iguilistentry instanceof ServerListEntryNormal) {
-				this.savedServerList.removeServerData(this.serverListSelector.func_148193_k());
+				this.savedServerList.removeServerData(
+						this.serverListSelector.func_148193_k() - this.serverListSelector.getTopSize());
 				this.savedServerList.saveServerList();
 				this.serverListSelector.setSelectedSlotIndex(-1);
 				this.serverListSelector.func_148195_a(this.savedServerList);
@@ -295,8 +299,10 @@ public class GuiMultiplayer extends GuiScreen implements GuiYesNoCallback {
 			if (i >= 0) {
 				if (parInt1 == 200) {
 					if (isShiftKeyDown()) {
-						if (i > 0 && guilistextended$iguilistentry instanceof ServerListEntryNormal) {
-							this.savedServerList.swapServers(i, i - 1);
+						int top = this.serverListSelector.getTopSize();
+						if (i > top && i < top + this.savedServerList.countServers()
+								&& guilistextended$iguilistentry instanceof ServerListEntryNormal) {
+							this.savedServerList.swapServers(i - top, i - top - 1);
 							this.selectServer(this.serverListSelector.func_148193_k() - 1);
 							this.serverListSelector.scrollBy(-this.serverListSelector.getSlotHeight());
 							this.serverListSelector.func_148195_a(this.savedServerList);
@@ -309,8 +315,9 @@ public class GuiMultiplayer extends GuiScreen implements GuiYesNoCallback {
 					}
 				} else if (parInt1 == 208) {
 					if (isShiftKeyDown()) {
-						if (i < this.savedServerList.countServers() - 1) {
-							this.savedServerList.swapServers(i, i + 1);
+						int top = this.serverListSelector.getTopSize();
+						if (i >= top && i < top + this.savedServerList.countServers() - 1) {
+							this.savedServerList.swapServers(i - top, i - top + 1);
 							this.selectServer(i + 1);
 							this.serverListSelector.scrollBy(this.serverListSelector.getSlotHeight());
 							this.serverListSelector.func_148195_a(this.savedServerList);
@@ -394,6 +401,7 @@ public class GuiMultiplayer extends GuiScreen implements GuiYesNoCallback {
 		if (guilistextended$iguilistentry != null) {
 			this.btnSelectServer.enabled = true;
 			if (guilistextended$iguilistentry instanceof ServerListEntryNormal
+					&& index >= this.serverListSelector.getTopSize() // Top Servers can't be edited or deleted
 					&& ((ServerListEntryNormal) guilistextended$iguilistentry).getServerData() != null) {
 				this.btnEditServer.enabled = true;
 				this.btnDeleteServer.enabled = true;
@@ -437,16 +445,19 @@ public class GuiMultiplayer extends GuiScreen implements GuiYesNoCallback {
 	}
 
 	public boolean func_175392_a(ServerListEntryNormal parServerListEntryNormal, int parInt1) {
-		return parInt1 > 0;
+		int top = this.serverListSelector.getTopSize();
+		return parInt1 > top && parInt1 < top + this.savedServerList.countServers();
 	}
 
 	public boolean func_175394_b(ServerListEntryNormal parServerListEntryNormal, int parInt1) {
-		return parInt1 < this.savedServerList.countServers() - 1;
+		int top = this.serverListSelector.getTopSize();
+		return parInt1 >= top && parInt1 < top + this.savedServerList.countServers() - 1;
 	}
 
 	public void func_175391_a(ServerListEntryNormal parServerListEntryNormal, int parInt1, boolean parFlag) {
-		int i = parFlag ? 0 : parInt1 - 1;
-		this.savedServerList.swapServers(parInt1, i);
+		int top = this.serverListSelector.getTopSize();
+		int i = parFlag ? top : parInt1 - 1;
+		this.savedServerList.swapServers(parInt1 - top, i - top);
 		if (this.serverListSelector.func_148193_k() == parInt1) {
 			this.selectServer(i);
 		}
@@ -455,8 +466,9 @@ public class GuiMultiplayer extends GuiScreen implements GuiYesNoCallback {
 	}
 
 	public void func_175393_b(ServerListEntryNormal parServerListEntryNormal, int parInt1, boolean parFlag) {
-		int i = parFlag ? this.savedServerList.countServers() - 1 : parInt1 + 1;
-		this.savedServerList.swapServers(parInt1, i);
+		int top = this.serverListSelector.getTopSize();
+		int i = parFlag ? top + this.savedServerList.countServers() - 1 : parInt1 + 1;
+		this.savedServerList.swapServers(parInt1 - top, i - top);
 		if (this.serverListSelector.func_148193_k() == parInt1) {
 			this.selectServer(i);
 		}

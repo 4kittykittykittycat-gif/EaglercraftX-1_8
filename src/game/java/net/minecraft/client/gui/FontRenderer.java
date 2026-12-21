@@ -300,6 +300,25 @@ public class FontRenderer implements IResourceManagerReloadListener {
 		}
 	}
 
+	private static final ResourceLocation chromiumLogo = new ResourceLocation("textures/font/chromium_logo.png");
+
+	/** Chromium tag: the 8x8 logo in its own colors (24x8 texture: owner, media, player). */
+	private void renderChromiumLogo(int kind, boolean shadow) {
+		float c = shadow ? 0.25F : 1.0F;
+		float u = (float) kind / 3.0F, u2 = ((float) kind + 0.999F) / 3.0F;
+		this.renderEngine.bindTexture(chromiumLogo);
+		GlStateManager.color(c, c, c, this.alpha);
+		Tessellator tessellator = Tessellator.getInstance();
+		WorldRenderer worldrenderer = tessellator.getWorldRenderer();
+		worldrenderer.begin(Tessellator.GL_TRIANGLE_STRIP, DefaultVertexFormats.POSITION_TEX);
+		worldrenderer.pos(this.posX, this.posY, 0.0F).tex(u, 0.0F).endVertex();
+		worldrenderer.pos(this.posX, this.posY + 7.99F, 0.0F).tex(u, 0.999F).endVertex();
+		worldrenderer.pos(this.posX + 7.99F, this.posY, 0.0F).tex(u2, 0.0F).endVertex();
+		worldrenderer.pos(this.posX + 7.99F, this.posY + 7.99F, 0.0F).tex(u2, 0.999F).endVertex();
+		tessellator.draw();
+		GlStateManager.color(this.red, this.blue, this.green, this.alpha);
+	}
+
 	/**+
 	 * Draws the specified string with a shadow.
 	 */
@@ -390,6 +409,9 @@ public class FontRenderer implements IResourceManagerReloadListener {
 				}
 
 				++i;
+			} else if (eaglercraftonline.ChromiumTag.isLogo(c0)) {
+				this.renderChromiumLogo(c0 - eaglercraftonline.ChromiumTag.OWNER, parFlag);
+				this.posX += 8.0F;
 			} else {
 				int j = FontMappingHelper.lookupChar(c0, false);
 				if (this.randomStyle && j != -1) {
@@ -570,6 +592,9 @@ public class FontRenderer implements IResourceManagerReloadListener {
 	 * Returns the width of this character as rendered.
 	 */
 	public int getCharWidth(char character) {
+		if (eaglercraftonline.ChromiumTag.isLogo(character)) {
+			return 8; // Chromium tag logo
+		}
 		if (character == 167) {
 			return -1;
 		} else if (character == 32) {

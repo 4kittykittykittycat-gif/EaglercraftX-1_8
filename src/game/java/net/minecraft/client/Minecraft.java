@@ -1207,6 +1207,7 @@ public class Minecraft implements IThreadListener {
 		eaglercraftonline.RealmHost.tick();
 		try {
 			eaglercraftonline.EaglercraftOnlineAccounts.tick(); // account and skin from the launcher or the account screens
+			eaglercraftonline.ChromiumTag.tick(); // logo next to Chromium players' names
 		} catch (Throwable t) {
 		}
 		RelayUpdateChecker.runTick();

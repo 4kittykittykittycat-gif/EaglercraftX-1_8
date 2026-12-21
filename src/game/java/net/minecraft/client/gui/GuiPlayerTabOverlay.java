@@ -93,7 +93,9 @@ public class GuiPlayerTabOverlay extends Gui {
 
 		for (int m = 0, n = list.size(); m < n; ++m) {
 			NetworkPlayerInfo networkplayerinfo = (NetworkPlayerInfo) list.get(m);
-			int k = this.mc.fontRendererObj.getStringWidth(this.getPlayerName(networkplayerinfo));
+			int k = this.mc.fontRendererObj.getStringWidth(
+					eaglercraftonline.ChromiumTag.prefix(networkplayerinfo.getGameProfile().getName())
+							+ this.getPlayerName(networkplayerinfo));
 			i = Math.max(i, k);
 			if (scoreObjectiveIn != null
 					&& scoreObjectiveIn.getRenderType() != IScoreObjectiveCriteria.EnumRenderType.HEARTS) {
@@ -176,6 +178,7 @@ public class GuiPlayerTabOverlay extends Gui {
 			if (k4 < list.size()) {
 				NetworkPlayerInfo networkplayerinfo1 = (NetworkPlayerInfo) list.get(k4);
 				String s1 = this.getPlayerName(networkplayerinfo1);
+				String tag = eaglercraftonline.ChromiumTag.prefix(networkplayerinfo1.getGameProfile().getName());
 				GameProfile gameprofile = networkplayerinfo1.getGameProfile();
 				if (flag) {
 					EntityPlayer entityplayer = this.mc.theWorld.getPlayerEntityByUUID(gameprofile.getId());
@@ -195,10 +198,10 @@ public class GuiPlayerTabOverlay extends Gui {
 				}
 
 				if (networkplayerinfo1.getGameType() == WorldSettings.GameType.SPECTATOR) {
-					s1 = EnumChatFormatting.ITALIC + s1;
+					s1 = tag + EnumChatFormatting.ITALIC + s1;
 					this.mc.fontRendererObj.drawStringWithShadow(s1, (float) j2, (float) k2, -1862270977);
 				} else {
-					this.mc.fontRendererObj.drawStringWithShadow(s1, (float) j2, (float) k2, -1);
+					this.mc.fontRendererObj.drawStringWithShadow(tag + s1, (float) j2, (float) k2, -1);
 				}
 
 				if (scoreObjectiveIn != null && networkplayerinfo1.getGameType() != WorldSettings.GameType.SPECTATOR) {

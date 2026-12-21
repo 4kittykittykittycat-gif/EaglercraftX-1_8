@@ -44,6 +44,9 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
 	private String field_148299_g;
 	long field_148298_f;
 
+	/** One of the Top Servers (gold name). */
+	boolean top = false;
+
 	protected ServerListEntryNormal(GuiMultiplayer parGuiMultiplayer, ServerData parServerData) {
 		this.field_148303_c = parGuiMultiplayer;
 		this.field_148301_e = parServerData;
@@ -61,7 +64,12 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
 		boolean flag1 = this.field_148301_e.version > 47;
 		boolean flag2 = this.field_148301_e.version < 47;
 		boolean flag3 = flag1 || flag2;
-		this.mc.fontRendererObj.drawString(this.field_148301_e.serverName, j + 32 + 3, k + 1, 16777215);
+		if (this.top) {
+			int nx = this.mc.fontRendererObj.drawString(this.field_148301_e.serverName, j + 32 + 3, k + 1, 0xFFC54A);
+			this.mc.fontRendererObj.drawString("Top server", nx + 5, k + 1, 0x7F7F86);
+		} else {
+			this.mc.fontRendererObj.drawString(this.field_148301_e.serverName, j + 32 + 3, k + 1, 16777215);
+		}
 		List list = this.mc.fontRendererObj.listFormattedStringToWidth(this.field_148301_e.serverMOTD, l - 32 - 2);
 
 		for (int k1 = 0; k1 < 2; ++k1) {

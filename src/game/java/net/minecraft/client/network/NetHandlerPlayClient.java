@@ -873,7 +873,8 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 		if (packetIn.getType() == 2) {
 			this.gameController.ingameGUI.setRecordPlaying(packetIn.getChatComponent(), false);
 		} else {
-			this.gameController.ingameGUI.getChatGUI().printChatMessage(packetIn.getChatComponent());
+			this.gameController.ingameGUI.getChatGUI()
+					.printChatMessage(eaglercraftonline.ChromiumTag.chat(packetIn.getChatComponent()));
 		}
 
 	}

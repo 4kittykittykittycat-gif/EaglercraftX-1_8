@@ -35,6 +35,53 @@ public class ServerSelectionList extends GuiListExtended {
 	private final GuiMultiplayer owner;
 	private final List<ServerListEntryNormal> field_148198_l = Lists.newArrayList();
 	private int selectedSlotIndex = -1;
+	// Top Servers from the owner panel, above your own servers; they can't be moved, edited or deleted (as in 1.14.4)
+	private final List<ServerListEntryNormal> topEntries = Lists.newArrayList();
+	private ServerList topServers = null;
+	private String topKey = "";
+
+	/** How many rows at the start of the list are Top Servers. */
+	public int getTopSize() {
+		return this.topEntries.size();
+	}
+
+	/** Loads the Top Servers once the site answers. Returns true if the rows changed. */
+	public boolean updateTopServers() {
+		List<String[]> list = eaglercraftonline.EaglercraftOnlineNet.topServers();
+		StringBuilder k = new StringBuilder();
+		for (String[] t : list) {
+			k.append(t[0]).append('\n').append(t[1]).append('\n');
+		}
+		boolean changed = !k.toString().equals(this.topKey);
+		if (changed) {
+			this.topKey = k.toString();
+			int before = this.topEntries.size();
+			this.freeTopServers();
+			this.topServers = ServerList.createTopServers(this.mc, list);
+			for (int i = 0; i < this.topServers.countServers(); ++i) {
+				ServerListEntryNormal e = new ServerListEntryNormal(this.owner, this.topServers.getServerData(i));
+				e.top = true;
+				this.topEntries.add(e);
+			}
+			if (this.selectedSlotIndex >= before) {
+				this.selectedSlotIndex += this.topEntries.size() - before;
+			} else {
+				this.selectedSlotIndex = -1;
+			}
+		}
+		if (this.topServers != null) {
+			this.topServers.updateServerPing();
+		}
+		return changed;
+	}
+
+	public void freeTopServers() {
+		if (this.topServers != null) {
+			this.topServers.freeServerIcons();
+			this.topServers = null;
+		}
+		this.topEntries.clear();
+	}
 
 	private final ServerListEntryNormal serverListEntryLAN;
 
@@ -62,18 +109,21 @@ public class ServerSelectionList extends GuiListExtended {
 	 * Gets the IGuiListEntry object for the given index
 	 */
 	public GuiListExtended.IGuiListEntry getListEntry(int i) {
+		if (i < this.topEntries.size()) {
+			return (GuiListExtended.IGuiListEntry) this.topEntries.get(i);
+		}
 		if (i < getOrigSize()) {
-			return (GuiListExtended.IGuiListEntry) this.field_148198_l.get(i);
+			return (GuiListExtended.IGuiListEntry) this.field_148198_l.get(i - this.topEntries.size());
 		}
 		return serverListEntryLAN;
 	}
 
 	protected int getOrigSize() {
-		return this.field_148198_l.size();
+		return this.topEntries.size() + this.field_148198_l.size();
 	}
 
 	protected int getSize() {
-		return this.field_148198_l.size() + GuiMultiplayer.getLanServerList().countServers();
+		return getOrigSize() + GuiMultiplayer.getLanServerList().countServers();
 	}
 
 	public void setSelectedSlotIndex(int selectedSlotIndexIn) {
