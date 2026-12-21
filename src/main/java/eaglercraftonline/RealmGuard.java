@@ -48,7 +48,7 @@ public final class RealmGuard {
 	private static final class Waiting {
 		final double x, y, z;
 		final float yaw, pitch;
-		int ticks = 0, tries = 0;
+		int ticks = 0, tries = 0, lastHold = -100;
 
 		Waiting(EntityPlayerMP p) {
 			x = p.posX;
@@ -202,7 +202,10 @@ public final class RealmGuard {
 	public static boolean holdStill(NetHandlerPlayServer h) {
 		if (!blocked(h.playerEntity)) return false;
 		Waiting w = waiting.get(h.playerEntity.getUniqueID());
-		if (w != null) {
+		// The client answers every correction with a move of its own, so correcting each move would bounce packets back
+		// and forth without end (thousands a second). A few corrections a second keep them in place.
+		if (w != null && w.ticks - w.lastHold >= 4) {
+			w.lastHold = w.ticks;
 			double dx = h.playerEntity.posX - w.x, dy = h.playerEntity.posY - w.y, dz = h.playerEntity.posZ - w.z;
 			if (dx * dx + dy * dy + dz * dz > 0.01) h.setPlayerLocation(w.x, w.y, w.z, w.yaw, w.pitch);
 			else h.setPlayerLocation(w.x, w.y, w.z, h.playerEntity.rotationYaw, h.playerEntity.rotationPitch);
