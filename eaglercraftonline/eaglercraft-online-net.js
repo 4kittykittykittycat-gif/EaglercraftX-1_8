@@ -20,7 +20,8 @@
 	(function () {
 		var w = get("eaglercraftonline.wisp.url");
 		if (w) put("wispcraft_wispurl", w);
-		else if (!get("wispcraft_wispurl") || norm(get("wispcraft_wispurl")) === norm("wss://anura.pro/")) put("wispcraft_wispurl", DEFAULT_WISP);
+		// no region picked yet: always start on ours (an old Wispcraft URL from another site is not kept)
+		else { put("eaglercraftonline.wisp.url", DEFAULT_WISP); put("wispcraft_wispurl", DEFAULT_WISP); }
 	})();
 
 	function regionDay() {
@@ -73,7 +74,10 @@
 		countRegion(url);
 		return "ok";
 	};
-	// count today's player for the region in use when a game connection goes through it
+	// count today's player for the region in use as soon as the game opens (once per browser per day),
+	// and again if they switch region; the old way only counted when a socket matched the URL exactly, so most players were missed
+	try { countRegion(window.__eaglercraftOnlineGetWisp()); } catch (e) { }
+	// also count when a game connection goes through a region
 	try {
 		var WS = window.WebSocket;
 		var origSend = WS && WS.prototype && WS.prototype.send;

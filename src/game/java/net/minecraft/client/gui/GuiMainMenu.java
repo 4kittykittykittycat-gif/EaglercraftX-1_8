@@ -673,30 +673,6 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback {
 			GlStateManager.pushMatrix();
 			GlStateManager.scale(0.75f, 0.75f, 0.75f);
 			int www = 0;
-			int hhh = 0;
-			s1 = EaglercraftVersion.mainMenuStringG;
-			if (s1 != null) {
-				www = this.fontRendererObj.getStringWidth(s1);
-				hhh += 10;
-			}
-			s1 = EaglercraftVersion.mainMenuStringH;
-			if (s1 != null) {
-				www = Math.max(www, this.fontRendererObj.getStringWidth(s1));
-				hhh += 10;
-			}
-			if (www > 0) {
-				drawRect(0, 0, www + 6, hhh + 4, 0x55200000);
-				s1 = EaglercraftVersion.mainMenuStringG;
-				if (s1 != null) {
-					www = this.fontRendererObj.getStringWidth(s1);
-					this.drawString(this.fontRendererObj, s1, 3, 3, 0xFFFFFF99);
-				}
-				s1 = EaglercraftVersion.mainMenuStringH;
-				if (s1 != null) {
-					www = Math.max(www, this.fontRendererObj.getStringWidth(s1));
-					this.drawString(this.fontRendererObj, s1, 3, 13, 0xFFFFFF99);
-				}
-			}
 			if (EagRuntime.getConfiguration().isEnableSignatureBadge()) {
 				UpdateCertificate cert = UpdateService.getClientCertificate();
 				GlStateManager.scale(0.66667f, 0.66667f, 0.66667f);
@@ -719,22 +695,6 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback {
 			GlStateManager.popMatrix();
 		}
 
-		String lbl = "CREDITS.txt";
-		int w = fontRendererObj.getStringWidth(lbl) * 3 / 4;
-
-		if (i >= (this.width - w - 4) && i <= this.width && j >= 0 && j <= 9) {
-			Mouse.showCursor(EnumCursorType.HAND);
-			drawRect((this.width - w - 4), 0, this.width, 10, 0x55000099);
-		} else {
-			drawRect((this.width - w - 4), 0, this.width, 10, 0x55200000);
-		}
-
-		GlStateManager.pushMatrix();
-		GlStateManager.translate((this.width - w - 2), 2.0f, 0.0f);
-		GlStateManager.scale(0.75f, 0.75f, 0.75f);
-		drawString(fontRendererObj, lbl, 0, 0, 16777215);
-		GlStateManager.popMatrix();
-
 		this.updateCheckerOverlay.drawScreen(i, j, f);
 		super.drawScreen(i, j, f);
 	}
@@ -744,19 +704,6 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback {
 	 * clickedButton
 	 */
 	protected void mouseClicked(int par1, int par2, int par3) {
-		if (par3 == 0) {
-			String lbl = "CREDITS.txt";
-			int w = fontRendererObj.getStringWidth(lbl) * 3 / 4;
-			if (par1 >= (this.width - w - 4) && par1 <= this.width && par2 >= 0 && par2 <= 10) {
-				String resStr = EagRuntime.getResourceString("/assets/eagler/CREDITS.txt");
-				if (resStr != null) {
-					EagRuntime.openCreditsPopup(resStr);
-				}
-				mc.getSoundHandler()
-						.playSound(PositionedSoundRecord.create(new ResourceLocation("gui.button.press"), 1.0F));
-				return;
-			}
-		}
 		this.updateCheckerOverlay.mouseClicked(par1, par2, par3);
 		super.mouseClicked(par1, par2, par3);
 	}
