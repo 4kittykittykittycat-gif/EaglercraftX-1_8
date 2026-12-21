@@ -52,6 +52,7 @@ public class ServerList {
 	private final List<ServerData> servers = Lists.newArrayList();
 
 	private static ServerList instance = null;
+	private static ServerList lastTop = null;
 
 	private ServerList(Minecraft mcIn) {
 		this.mc = mcIn;
@@ -66,12 +67,17 @@ public class ServerList {
 			if (!lc.startsWith("ws://") && !lc.startsWith("wss://") && !lc.startsWith("java://")) {
 				addr = "java://" + addr;
 			}
-			this.servers.add(new ServerData(t[0], addr, false));
+			ServerData dat = new ServerData(t[0], addr, false);
+			this.allServers.add(dat);
+			this.servers.add(dat);
 		}
 	}
 
 	public static ServerList createTopServers(Minecraft mc, List<String[]> top) {
-		return new ServerList(mc, top);
+		if (lastTop != null) {
+			lastTop.freeServerIcons();
+		}
+		return lastTop = new ServerList(mc, top);
 	}
 
 	public static void initServerList(Minecraft mc) {
