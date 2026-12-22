@@ -116,6 +116,7 @@ public class RamdiskFilesystemImpl implements IEaglerFilesystem {
 					VFSFilenameIteratorNonRecursive.countSlashes(pathName) + 1), true);
 		}else {
 			boolean b = pathName.length() == 0;
+			if(!b && !pathName.endsWith("/")) pathName += "/";
 			for(String key : filesystemMap.keySet()) {
 				if(b || key.startsWith(pathName)) {
 					itr.next(key);

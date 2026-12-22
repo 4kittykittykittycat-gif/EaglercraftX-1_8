@@ -273,6 +273,8 @@ function eaglerIterateImpl(database, pathName, recursive) {
 		const tx = database.transaction("filesystem", "readonly");
 		const r = tx.objectStore("filesystem").openCursor();
 		const b = pathName.length === 0;
+		// the folder itself, not every folder whose name starts the same way ("New World" and "New World 2")
+		if(!b && !pathName.endsWith("/")) pathName += "/";
 		const pc = recursive ? -1 : countSlashes(pathName);
 		r.addEventListener("success", function() {
 			const c = r.result;
