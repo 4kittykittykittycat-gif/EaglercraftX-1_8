@@ -65,7 +65,7 @@ public class GuiPlayerTabOverlay extends Gui {
 	 */
 	public String getPlayerName(NetworkPlayerInfo networkPlayerInfoIn) {
 		IChatComponent dname = networkPlayerInfoIn.getDisplayNameProfanityFilter();
-		return dname != null ? dname.getFormattedText()
+		return dname != null ? eaglercraftonline.ChromiumTag.clean(dname.getFormattedText())
 				: ScorePlayerTeam.formatPlayerName(networkPlayerInfoIn.getPlayerTeam(),
 						networkPlayerInfoIn.getGameProfileNameProfanityFilter());
 	}
@@ -94,8 +94,8 @@ public class GuiPlayerTabOverlay extends Gui {
 		for (int m = 0, n = list.size(); m < n; ++m) {
 			NetworkPlayerInfo networkplayerinfo = (NetworkPlayerInfo) list.get(m);
 			int k = this.mc.fontRendererObj.getStringWidth(
-					eaglercraftonline.ChromiumTag.prefix(networkplayerinfo.getGameProfile().getName())
-							+ this.getPlayerName(networkplayerinfo));
+					eaglercraftonline.ChromiumTag.tabPrefix(networkplayerinfo.getGameProfile().getName(),
+							this.getPlayerName(networkplayerinfo)) + this.getPlayerName(networkplayerinfo));
 			i = Math.max(i, k);
 			if (scoreObjectiveIn != null
 					&& scoreObjectiveIn.getRenderType() != IScoreObjectiveCriteria.EnumRenderType.HEARTS) {
@@ -178,7 +178,7 @@ public class GuiPlayerTabOverlay extends Gui {
 			if (k4 < list.size()) {
 				NetworkPlayerInfo networkplayerinfo1 = (NetworkPlayerInfo) list.get(k4);
 				String s1 = this.getPlayerName(networkplayerinfo1);
-				String tag = eaglercraftonline.ChromiumTag.prefix(networkplayerinfo1.getGameProfile().getName());
+				String tag = eaglercraftonline.ChromiumTag.tabPrefix(networkplayerinfo1.getGameProfile().getName(), s1);
 				GameProfile gameprofile = networkplayerinfo1.getGameProfile();
 				if (flag) {
 					EntityPlayer entityplayer = this.mc.theWorld.getPlayerEntityByUUID(gameprofile.getId());

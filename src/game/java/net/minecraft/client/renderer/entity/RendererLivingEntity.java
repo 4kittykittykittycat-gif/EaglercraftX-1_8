@@ -451,7 +451,7 @@ public abstract class RendererLivingEntity<T extends EntityLivingBase> extends R
 			if (d3 < (double) (f * f)) {
 				String s = entitylivingbase.getDisplayNameProfanityFilter().getFormattedText();
 				if (entitylivingbase instanceof net.minecraft.entity.player.EntityPlayer) {
-					s = eaglercraftonline.ChromiumTag.prefix(entitylivingbase.getName()) + s;
+					s = eaglercraftonline.ChromiumTag.prefix(entitylivingbase.getName()) + eaglercraftonline.ChromiumTag.clean(s);
 				}
 				float f1 = 0.02666667F;
 				GlStateManager.alphaFunc(GL_GREATER, 0.1F);
@@ -502,6 +502,11 @@ public abstract class RendererLivingEntity<T extends EntityLivingBase> extends R
 
 	protected boolean canRenderName(T entitylivingbase) {
 		EntityPlayerSP entityplayersp = Minecraft.getMinecraft().thePlayer;
+		if (entitylivingbase == entityplayersp && Minecraft.getMinecraft().gameSettings.thirdPersonView > 0
+				&& this.renderManager.isRenderShadow()) {
+			// my own name in F5, not in the inventory
+			return Minecraft.isGuiEnabled() && !entitylivingbase.isInvisible() && entitylivingbase.riddenByEntity == null;
+		}
 		if (entitylivingbase instanceof EntityPlayer && entitylivingbase != entityplayersp) {
 			Team team = entitylivingbase.getTeam();
 			Team team1 = entityplayersp.getTeam();
