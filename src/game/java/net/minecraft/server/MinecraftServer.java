@@ -470,7 +470,8 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
 			this.isSpawnChunksLoaded = loadSpawnChunks;
 		}
 
-		if (this.tickCounter % 900 == 0) {
+		// also soon after opening: a new world is lost if the tab is closed before its first save
+		if (this.tickCounter % 900 == 0 || this.tickCounter == 60) {
 			this.serverConfigManager.saveAllPlayerData();
 			this.saveAllWorlds(true);
 		}
