@@ -348,6 +348,12 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback {
 		}
 
 		if (parGuiButton.id == 1) {
+			if (eaglercraftonline.EaglercraftOnlineNet.worldsOpenInOtherTab()) {
+				this.mc.displayGuiScreen(new net.lax1dude.eaglercraft.v1_8.minecraft.GuiScreenGenericErrorMessage(
+						"Your worlds are open in another tab",
+						"Close the other tab first, then try again.", this));
+				return;
+			}
 			this.mc.displayGuiScreen(new GuiScreenIntegratedServerStartup(this));
 		}
 
