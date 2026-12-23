@@ -314,8 +314,7 @@ public class GuiIngame extends Gui {
 		this.persistantChatGUI.drawChat(this.updateCounter);
 		GlStateManager.popMatrix();
 		scoreobjective1 = scoreboard.getObjectiveInDisplaySlot(0);
-		if (!this.mc.gameSettings.keyBindPlayerList.isKeyDown() || this.mc.isIntegratedServerRunning()
-				&& this.mc.thePlayer.sendQueue.getPlayerInfoMap().size() <= 1 && scoreobjective1 == null) {
+		if (!this.mc.gameSettings.keyBindPlayerList.isKeyDown()) {
 			this.overlayPlayerList.updatePlayerList(false);
 		} else {
 			this.overlayPlayerList.updatePlayerList(true);
