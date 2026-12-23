@@ -206,10 +206,10 @@ public class PlatformInput {
 		int getPosY();
 
 		@JSProperty
-		int getMovementX();
+		double getMovementX();
 
 		@JSProperty
-		int getMovementY();
+		double getMovementY();
 
 		@JSProperty
 		int getButton();
@@ -405,8 +405,8 @@ public class PlatformInput {
 					}
 					case EVENT_MOUSE_MOVE: {
 						if(isMouseGrabbed()) {
-							mouseDX += obj.getMovementX();
-							mouseDY -= obj.getMovementY();
+							mouseDX += (float) obj.getMovementX();
+							mouseDY -= (float) obj.getMovementY();
 						}
 						mouseX = posX;
 						mouseY = posY;
@@ -958,13 +958,13 @@ public class PlatformInput {
 
 	public static int mouseGetDX() {
 		int ret = (int)mouseDX;
-		mouseDX = 0.0f;
+		mouseDX -= ret; // keep the fraction: at high FPS slow moves are less than a pixel per frame
 		return ret;
 	}
 
 	public static int mouseGetDY() {
 		int ret = (int)mouseDY;
-		mouseDY = 0.0f;
+		mouseDY -= ret; // keep the fraction
 		return ret;
 	}
 

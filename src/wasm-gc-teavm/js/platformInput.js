@@ -82,6 +82,7 @@ async function initPlatformInput(inputImports) {
 	var pointerLockFlag = false;
 	var pointerLockWaiting = false;
 	var mouseUngrabTimer = 0;
+	var unadjustedOK = true;
 	var mouseGrabTimer = 0;
 	var mouseUngrabTimeout = -1;
 
@@ -639,12 +640,15 @@ async function initPlatformInput(inputImports) {
 
 	/** @type {Array} */
 	var frameFences = [];
+	/** @type {Array<number>} */
+	var fenceTimes = [];
 	var fenceContext = null;
 	var lastFrameEnd = 0.0;
 
 	/**
-	 * Never more than two frames wait for the graphics card. Nothing else makes the game wait for it: in the pause menu a
-	 * frame is quickly made but slow to draw, and every frame that wasn't drawn yet stayed in memory until it was full.
+	 * Waits only when the graphics card is really behind (a frame from over 100 ms ago isn't drawn yet). Nothing else makes
+	 * the game wait for it: in the pause menu a frame is quickly made but slow to draw, and every frame that wasn't drawn
+	 * yet stayed in memory until it was full. Waiting earlier makes frames uneven at high FPS: the camera feels stuck.
 	 * @return {Promise|null} null when there is nothing to wait for
 	 */
 	function waitForGPU() {
@@ -653,6 +657,7 @@ async function initPlatformInput(inputImports) {
 		if(fenceContext !== gl) {
 			fenceContext = gl;
 			frameFences = [];
+			fenceTimes = [];
 		}
 		if(webglGLESVer < 300) {
 			// WebGL 1 can't ask how far the card is, only wait for it. That costs time, so only a slow computer does.
@@ -665,6 +670,7 @@ async function initPlatformInput(inputImports) {
 		if(!fence) return null;
 		gl.flush();
 		frameFences.push(fence);
+		fenceTimes.push(performance.now());
 		if(isGPUReady(gl)) return null;
 		return new Promise(function(resolve) {
 			const giveUpAt = performance.now() + 5000.0;
@@ -673,6 +679,7 @@ async function initPlatformInput(inputImports) {
 					resolve();
 				}else if(gl.isContextLost() || performance.now() > giveUpAt) {
 					frameFences = [];
+					fenceTimes = [];
 					resolve();
 				}else {
 					window.setTimeout(check, 1);
@@ -688,8 +695,9 @@ async function initPlatformInput(inputImports) {
 	function isGPUReady(gl) {
 		while(frameFences.length > 0 && gl.getSyncParameter(frameFences[0], gl.SYNC_STATUS) === gl.SIGNALED) {
 			gl.deleteSync(frameFences.shift());
+			fenceTimes.shift();
 		}
-		return frameFences.length <= 2;
+		return frameFences.length <= 2 || performance.now() - fenceTimes[0] < 100.0;
 	}
 
 	/**
@@ -732,6 +740,27 @@ async function initPlatformInput(inputImports) {
 	/**
 	 * @param {number} grab
 	 */
+	function requestLock() {
+		// raw mouse movement (no OS acceleration or smoothing), like Minecraft Java; plain lock if not supported
+		try {
+			if(unadjustedOK) {
+				const p = canvasElement.requestPointerLock({ "unadjustedMovement": true });
+				if(p && typeof p.catch === "function") {
+					p.catch(function(err) {
+						if(err && err.name === "NotSupportedError") {
+							unadjustedOK = false;
+							if(pointerLockFlag) { try { canvasElement.requestPointerLock(); }catch(ex) {} }
+						}
+					});
+				}
+				return;
+			}
+		}catch(ex) {
+			unadjustedOK = false;
+		}
+		try { canvasElement.requestPointerLock(); }catch(ex) {}
+	}
+
 	function mouseSetGrabbed(grab) {
 		if(!pointerLockSupported) return;
 		pointerLockFlag = !!grab;
@@ -739,18 +768,12 @@ async function initPlatformInput(inputImports) {
 		mouseGrabTimer = t;
 		if(grab) {
 			pointerLockWaiting = true;
-			try {
-				canvasElement.requestPointerLock();
-			}catch(ex) {
-			}
+			requestLock();
 			if(mouseUngrabTimeout !== -1) window.clearTimeout(mouseUngrabTimeout);
 			mouseUngrabTimeout = -1;
 			if(t - mouseUngrabTimer < 3000) {
 				mouseUngrabTimeout = window.setTimeout(function() {
-					try {
-						canvasElement.requestPointerLock();
-					}catch(ex) {
-					}
+					requestLock();
 				}, 3100 - (t - mouseUngrabTimer));
 			}
 		}else {
