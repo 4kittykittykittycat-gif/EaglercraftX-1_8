@@ -81,6 +81,11 @@ public class ServerPlatformSingleplayer {
 		return DesktopClientConfigAdapter.instance;
 	}
 
+	public static void waitForWork(int millis) {
+		net.lax1dude.eaglercraft.v1_8.EagUtils.sleep(1);
+		immediateContinue();
+	}
+
 	public static void immediateContinue() {
 		
 	}

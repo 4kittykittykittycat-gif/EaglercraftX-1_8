@@ -36,6 +36,8 @@ public class ServerPlatformSingleplayer {
 
 	public static native List<IPCPacketData> recieveAllPacket();
 
+	public static native void waitForWork(int millis);
+
 	public static native void immediateContinue();
 
 	public static native IClientConfigAdapter getClientConfigAdapter();

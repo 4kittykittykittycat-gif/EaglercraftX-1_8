@@ -162,10 +162,20 @@ public class EaglerMinecraftServer extends MinecraftServer {
 				this.currentTime += 50l;
 				this.tick();
 				++counterTicksPerSecond;
-			} else if (!singleThreadMode) {
-				EagUtils.sleep(1);
 			}
 		}
+	}
+
+	/** How long mainLoop has nothing to do, unless a message comes */
+	public int getMillisUntilNextTick() {
+		if (paused && this.playersOnline.size() <= 1) {
+			return 50;
+		}
+		if (this.worldServers == null || this.worldServers[0].areAllPlayersAsleep()) {
+			return 0;
+		}
+		long wait = this.currentTime + 51L - getCurrentTimeMillis();
+		return wait <= 0L ? 0 : (int) Math.min(wait, 50L);
 	}
 
 	public void updateTimeLightAndEntities() {

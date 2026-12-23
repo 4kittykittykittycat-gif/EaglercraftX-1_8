@@ -250,6 +250,11 @@ public class ServerPlatformSingleplayer {
 		}
 	}
 
+	public static void waitForWork(int millis) {
+		net.lax1dude.eaglercraft.v1_8.EagUtils.sleep(1);
+		immediateContinue();
+	}
+
 	public static void immediateContinue() {
 		if(singleThreadMode) {
 			PlatformRuntime.immediateContinue();

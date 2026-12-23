@@ -47,6 +47,8 @@ public class ClientIntegratedServerNetworkManager extends EaglercraftNetworkMana
 	@Override
 	public void connect() {
 		clearRecieveQueue();
+		// this object is used again for every world
+		clientDisconnected = false;
 		SingleplayerServerController.openLocalPlayerChannel();
 	}
 
