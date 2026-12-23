@@ -283,7 +283,7 @@ public final class RealmGuard {
 				Waiting w = waiting.get(p.getUniqueID());
 				int tries = w != null ? ++w.tries : MAX_TRIES;
 				if (tries >= MAX_TRIES) h.kickPlayerFromServer("Wrong password too many times.");
-				else say(p, "Wrong password. " + (MAX_TRIES - tries) + " tries left.", EnumChatFormatting.RED);
+				else say(p, "Wrong password. " + (MAX_TRIES - tries) + (MAX_TRIES - tries == 1 ? " try left." : " tries left."), EnumChatFormatting.RED);
 			}
 			return true;
 		}
